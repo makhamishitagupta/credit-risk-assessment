@@ -2,6 +2,8 @@
  
 Predicts the probability that a loan applicant will default, using a calibrated XGBoost model served through FastAPI with a simple web interface.
  
+**Live demo:** https://credit-risk-assessment-hqid.onrender.com/
+
 ## Dataset
  
 32,581 loan records with 11 features covering the applicant, the loan and their credit history, plus a target showing whether the loan defaulted. About 22% of loans are defaults.
