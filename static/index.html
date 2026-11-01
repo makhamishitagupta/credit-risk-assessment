@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Credit Ledger — Loan Risk Assessment</title>
+<script>
+  /* Apply the saved theme before the page paints (no flash). */
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- bump ?v= whenever style.css changes so the browser fetches the new file -->
+<link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand__mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="10" class="brand__ring" />
+        <path d="M13 3 A10 10 0 0 1 22.5 16" class="brand__arc" />
+      </svg>
+      <span class="brand__name">Credit Ledger</span>
+    </div>
+
+    <div class="topbar__actions">
+      <div class="status" id="apiStatus">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiStatusText">checking service…</span>
+      </div>
+      <a class="link" href="#guide">Field guide</a>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch light or dark theme">
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="intro">
+    <h1>Loan risk assessment</h1>
+    <p>Enter an application to see how likely the applicant is to default.</p>
+  </div>
+
+  <main class="layout">
+
+    <!-- ===================== Form ===================== -->
+    <form class="form" id="riskForm" novalidate>
+
+      <fieldset class="section">
+        <legend>Applicant</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="person_age">Age</label>
+            <div class="control">
+              <input type="number" id="person_age" name="person_age" min="18" max="100" step="1" value="30" required />
+              <span class="unit">years</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="person_income">Annual income</label>
+            <div class="control">
+              <span class="unit unit--pre">₹</span>
+              <input type="number" id="person_income" name="person_income" min="0" step="1000" value="600000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="person_home_ownership">Home ownership</label>
+            <div class="control">
+              <select id="person_home_ownership" name="person_home_ownership" required>
+                <option value="RENT">Renting</option>
+                <option value="MORTGAGE">Mortgage</option>
+                <option value="OWN">Owns outright</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="person_emp_length">Employment length</label>
+            <div class="control">
+              <input type="number" id="person_emp_length" name="person_emp_length" min="0" max="60" step="0.5" value="5" required />
+              <span class="unit">years</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="section">
+        <legend>Loan</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="loan_intent">Purpose</label>
+            <div class="control">
+              <select id="loan_intent" name="loan_intent" required>
+                <option value="PERSONAL">Personal</option>
+                <option value="EDUCATION">Education</option>
+                <option value="MEDICAL">Medical</option>
+                <option value="VENTURE">Venture</option>
+                <option value="HOMEIMPROVEMENT">Home improvement</option>
+                <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loan_grade">Loan grade</label>
+            <div class="control">
+              <select id="loan_grade" name="loan_grade" required>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="G">G</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loan_amnt">Loan amount</label>
+            <div class="control">
+              <span class="unit unit--pre">₹</span>
+              <input type="number" id="loan_amnt" name="loan_amnt" min="0" step="500" value="100000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loan_int_rate">Interest rate</label>
+            <div class="control">
+              <input type="number" id="loan_int_rate" name="loan_int_rate" min="0" max="40" step="0.01" value="11.5" required />
+              <span class="unit">%</span>
+            </div>
+          </div>
+
+          <div class="field field--wide">
+            <label for="loan_percent_income">Loan as a share of income</label>
+            <div class="control control--auto">
+              <input type="number" id="loan_percent_income" name="loan_percent_income" min="0" max="1" step="0.01" value="0.17" required />
+              <span class="unit">auto</span>
+            </div>
+            <p class="hint" id="percentHint">Calculated from income and loan amount.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="section">
+        <legend>Credit history</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="cb_person_default_on_file">Defaulted before</label>
+            <div class="control">
+              <select id="cb_person_default_on_file" name="cb_person_default_on_file" required>
+                <option value="N">No</option>
+                <option value="Y">Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cb_person_cred_hist_length">Credit history length</label>
+            <div class="control">
+              <input type="number" id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" min="0" max="60" step="1" value="6" required />
+              <span class="unit">years</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="submit-row">
+        <button type="submit" id="submitBtn">
+          <span class="btn-label">Assess risk</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="error-note" id="errorNote" role="alert" hidden></p>
+      </div>
+
+    </form>
+
+    <!-- ===================== Result ===================== -->
+    <aside class="result">
+
+      <div class="placeholder">
+        <svg class="placeholder__ring" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="86" />
+        </svg>
+        <p class="placeholder__text">Your result will appear here.</p>
+      </div>
+
+      <section class="verdict" id="verdict" aria-live="polite" hidden>
+        <div class="verdict__gauge">
+          <svg viewBox="0 0 200 200" width="200" height="200" class="gauge">
+            <circle class="gauge__track" cx="100" cy="100" r="86" />
+            <circle class="gauge__fill" id="gaugeFill" cx="100" cy="100" r="86" />
+            <line class="gauge__threshold" id="gaugeThreshold" x1="100" y1="4" x2="100" y2="28" />
+          </svg>
+          <div class="gauge__readout">
+            <div><span class="gauge__number" id="probNumber">0</span><span class="gauge__percent">%</span></div>
+            <span class="gauge__caption">default probability</span>
+          </div>
+        </div>
+
+        <div class="stamp-wrap">
+          <div class="stamp" id="stampBadge"><span id="stampText">LOW RISK</span></div>
+        </div>
+
+        <dl class="facts">
+          <div>
+            <dt>Default probability</dt>
+            <dd id="factProb">—</dd>
+          </div>
+          <div>
+            <dt>Threshold <span class="tick" aria-hidden="true"></span></dt>
+            <dd id="factThreshold">—</dd>
+          </div>
+          <div>
+            <dt>Verdict</dt>
+            <dd id="factResult">—</dd>
+          </div>
+        </dl>
+      </section>
+
+    </aside>
+
+  </main>
+
+  <footer class="foot">
+    <p>Model estimates only. Not a lending decision.</p>
+  </footer>
+
+</div>
+
+<!-- ===================== Field guide drawer ===================== -->
+<div class="drawer" id="guide" role="dialog" aria-labelledby="guideTitle">
+  <a class="drawer__backdrop" href="#_" aria-label="Close"></a>
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <h2 id="guideTitle">Field guide</h2>
+      <a class="drawer__close" href="#_" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </a>
+    </div>
+
+    <h3>Applicant</h3>
+    <dl class="guide">
+      <div><dt>Age</dt><dd>The applicant's age. Younger borrowers usually have shorter job and credit histories.</dd></div>
+      <div><dt>Annual income</dt><dd>Total yearly earnings. More income means more room to repay.</dd></div>
+      <div><dt>Home ownership</dt><dd>Renting, paying off a home loan (mortgage), owning the home outright, or something else such as living with family.</dd></div>
+      <div><dt>Employment length</dt><dd>Years in the current job. A longer record suggests steadier income.</dd></div>
+    </dl>
+
+    <h3>Loan</h3>
+    <dl class="guide">
+      <div><dt>Purpose</dt><dd>What the money is for. Venture means starting a business; debt consolidation means using this loan to pay off other debts.</dd></div>
+      <div><dt>Loan grade</dt><dd>The lender's rating of the loan, from A (safest, cheapest) to G (riskiest). One of the model's strongest signals.</dd></div>
+      <div><dt>Loan amount</dt><dd>How much the applicant wants to borrow.</dd></div>
+      <div><dt>Interest rate</dt><dd>Yearly interest on the loan. Riskier borrowers are charged more, so a high rate points to higher risk.</dd></div>
+      <div><dt>Loan as a share of income</dt><dd>Loan amount divided by annual income. 0.17 means the loan is 17% of a year's income. Higher is harder to repay.</dd></div>
+    </dl>
+
+    <h3>Credit history</h3>
+    <dl class="guide">
+      <div><dt>Defaulted before</dt><dd>Whether credit bureau records show a past loan the person failed to repay. A past default sharply raises risk.</dd></div>
+      <div><dt>Credit history length</dt><dd>How many years the person has had loans or cards on record. Longer history gives more evidence of how they repay.</dd></div>
+    </dl>
+
+    <h3>Reading the result</h3>
+    <dl class="guide">
+      <div><dt>Default probability</dt><dd>The model's estimate of the chance this applicant won't repay.</dd></div>
+      <div><dt>Threshold</dt><dd>The cut-off chosen during training, shown as the small mark on the ring. At or above it the result is high risk; below it, low risk.</dd></div>
+    </dl>
+  </div>
+</div>
+
+<script>
+  /* Light / dark toggle (UI only — separate from script.js). */
+  (function () {
+    var btn = document.getElementById("themeToggle");
+    var root = document.documentElement;
+    function current() {
+      var t = root.getAttribute("data-theme");
+      if (t) return t;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  })();
+</script>
+<script src="script.js"></script>
+</body>
+</html>
