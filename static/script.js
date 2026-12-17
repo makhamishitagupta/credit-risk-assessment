@@ -36,7 +36,7 @@
     recalcPercent();
 
     // ---------- Service status check ----------
-    fetch("/openapi.json", { method: "GET" })
+    fetch("/health", { method: "GET" })
         .then((res) => {
             if (res.ok) {
                 apiDot.classList.add("ok");
@@ -118,6 +118,14 @@
         factProb.textContent = `${probabilityPct.toFixed(1)}%`;
         factThreshold.textContent = `${thresholdPct.toFixed(1)}%`;
         factResult.textContent = data.Result;
+        const list = document.getElementById("shapList");
+        list.replaceChildren();
+        for (const c of data.explanation.contributions) {
+            const li = document.createElement("li");
+            li.textContent = c.feature.replaceAll("_"," ") + ": " + (c.value >= 0 ? "+" : "") + c.value.toFixed(3);
+            list.appendChild(li);
+        }
+        document.getElementById("modelWarnings").textContent = data.warnings.join(" ");
     }
 
     // ---------- Submit ----------
@@ -130,12 +138,12 @@
             person_age: parseInt(document.getElementById("person_age").value, 10),
             person_income: parseFloat(incomeInput.value),
             person_home_ownership: document.getElementById("person_home_ownership").value,
-            person_emp_length: parseFloat(document.getElementById("person_emp_length").value),
+            person_emp_length: document.getElementById("person_emp_length").value === "" ? null : parseFloat(document.getElementById("person_emp_length").value),
             loan_intent: document.getElementById("loan_intent").value,
-            loan_grade: document.getElementById("loan_grade").value,
+
             loan_amnt: parseFloat(amountInput.value),
-            loan_int_rate: parseFloat(document.getElementById("loan_int_rate").value),
-            loan_percent_income: parseFloat(percentInput.value),
+
+
             cb_person_default_on_file: document.getElementById("cb_person_default_on_file").value,
             cb_person_cred_hist_length: parseInt(document.getElementById("cb_person_cred_hist_length").value, 10),
         };

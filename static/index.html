@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <!-- bump ?v= whenever style.css changes so the browser fetches the new file -->
-<link rel="stylesheet" href="style.css?v=5" />
+<link rel="stylesheet" href="style.css?v=audit1" />
 </head>
 <body>
 
@@ -47,13 +47,13 @@
 
   <div class="intro">
     <h1>Loan risk assessment</h1>
-    <p>Enter an application to see how likely the applicant is to default.</p>
+    <p>Educational pre-pricing model. Enter amounts in the dataset’s original units; no loan grade or interest rate is required.</p>
   </div>
 
   <main class="layout">
 
     <!-- ===================== Form ===================== -->
-    <form class="form" id="riskForm" novalidate>
+    <form class="form" id="riskForm">
 
       <fieldset class="section">
         <legend>Applicant</legend>
@@ -69,8 +69,8 @@
           <div class="field">
             <label for="person_income">Annual income</label>
             <div class="control">
-              <span class="unit unit--pre">₹</span>
-              <input type="number" id="person_income" name="person_income" min="0" step="1000" value="600000" required />
+              
+              <input type="number" id="person_income" name="person_income" min="1" max="6000000" step="1" value="60000" required />
             </div>
           </div>
 
@@ -89,7 +89,7 @@
           <div class="field">
             <label for="person_emp_length">Employment length</label>
             <div class="control">
-              <input type="number" id="person_emp_length" name="person_emp_length" min="0" max="60" step="0.5" value="5" required />
+              <input type="number" id="person_emp_length" name="person_emp_length" min="0" max="60" step="0.5" value="5" />
               <span class="unit">years</span>
             </div>
           </div>
@@ -113,41 +113,18 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="loan_grade">Loan grade</label>
-            <div class="control">
-              <select id="loan_grade" name="loan_grade" required>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="G">G</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
+<div class="field">
             <label for="loan_amnt">Loan amount</label>
             <div class="control">
-              <span class="unit unit--pre">₹</span>
-              <input type="number" id="loan_amnt" name="loan_amnt" min="0" step="500" value="100000" required />
+              
+              <input type="number" id="loan_amnt" name="loan_amnt" min="1" max="35000" step="1" value="10000" required />
             </div>
           </div>
 
-          <div class="field">
-            <label for="loan_int_rate">Interest rate</label>
-            <div class="control">
-              <input type="number" id="loan_int_rate" name="loan_int_rate" min="0" max="40" step="0.01" value="11.5" required />
-              <span class="unit">%</span>
-            </div>
-          </div>
-
-          <div class="field field--wide">
+<div class="field field--wide">
             <label for="loan_percent_income">Loan as a share of income</label>
             <div class="control control--auto">
-              <input type="number" id="loan_percent_income" name="loan_percent_income" min="0" max="1" step="0.01" value="0.17" required />
+              <input type="number" id="loan_percent_income" name="loan_percent_income" min="0" step="0.01" value="0.17" readonly />
               <span class="unit">auto</span>
             </div>
             <p class="hint" id="percentHint">Calculated from income and loan amount.</p>
@@ -229,6 +206,7 @@
             <dd id="factResult">—</dd>
           </div>
         </dl>
+        <section class="explain-panel"><h3>Why this prediction?</h3><p>SHAP contributions to calibrated log-odds. Positive increases predicted risk; negative decreases it. Not causal.</p><ul id="shapList"></ul><p id="modelWarnings" role="status"></p></section>
       </section>
 
     </aside>
@@ -254,31 +232,29 @@
 
     <h3>Applicant</h3>
     <dl class="guide">
-      <div><dt>Age</dt><dd>The applicant's age. Younger borrowers usually have shorter job and credit histories.</dd></div>
+      <div><dt>Age</dt><dd>The applicant's age. Age in years. The model has not been audited for fairness.</dd></div>
       <div><dt>Annual income</dt><dd>Total yearly earnings. More income means more room to repay.</dd></div>
       <div><dt>Home ownership</dt><dd>Renting, paying off a home loan (mortgage), owning the home outright, or something else such as living with family.</dd></div>
-      <div><dt>Employment length</dt><dd>Years in the current job. A longer record suggests steadier income.</dd></div>
+      <div><dt>Employment length</dt><dd>Years in the current job. Leave blank if unknown.</dd></div>
     </dl>
 
     <h3>Loan</h3>
     <dl class="guide">
       <div><dt>Purpose</dt><dd>What the money is for. Venture means starting a business; debt consolidation means using this loan to pay off other debts.</dd></div>
-      <div><dt>Loan grade</dt><dd>The lender's rating of the loan, from A (safest, cheapest) to G (riskiest). One of the model's strongest signals.</dd></div>
       <div><dt>Loan amount</dt><dd>How much the applicant wants to borrow.</dd></div>
-      <div><dt>Interest rate</dt><dd>Yearly interest on the loan. Riskier borrowers are charged more, so a high rate points to higher risk.</dd></div>
-      <div><dt>Loan as a share of income</dt><dd>Loan amount divided by annual income. 0.17 means the loan is 17% of a year's income. Higher is harder to repay.</dd></div>
+      <div><dt>Loan as a share of income</dt><dd>Loan amount divided by annual income. 0.17 means the loan is 17% of a year's income. The ratio is calculated by the server.</dd></div>
     </dl>
 
     <h3>Credit history</h3>
     <dl class="guide">
-      <div><dt>Defaulted before</dt><dd>Whether credit bureau records show a past loan the person failed to repay. A past default sharply raises risk.</dd></div>
+      <div><dt>Defaulted before</dt><dd>Whether credit bureau records show a past loan the person failed to repay. This variable must refer to historical defaults known at application time.</dd></div>
       <div><dt>Credit history length</dt><dd>How many years the person has had loans or cards on record. Longer history gives more evidence of how they repay.</dd></div>
     </dl>
 
     <h3>Reading the result</h3>
     <dl class="guide">
       <div><dt>Default probability</dt><dd>The model's estimate of the chance this applicant won't repay.</dd></div>
-      <div><dt>Threshold</dt><dd>The cut-off chosen during training, shown as the small mark on the ring. At or above it the result is high risk; below it, low risk.</dd></div>
+      <div><dt>Threshold</dt><dd>The cut-off chosen on a separate threshold-validation partition, shown as the small mark on the ring. At or above it the result is high risk; below it, low risk.</dd></div>
     </dl>
   </div>
 </div>
@@ -300,6 +276,6 @@
     });
   })();
 </script>
-<script src="script.js"></script>
+<script src="script.js?v=audit1"></script>
 </body>
 </html>

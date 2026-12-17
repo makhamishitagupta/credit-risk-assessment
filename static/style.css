@@ -587,3 +587,4 @@ button#submitBtn.loading .btn-spinner {
   button#submitBtn { width: 100%; }
   .result { padding: 28px 20px 20px; }
 }
+.explain-panel { text-align:left; margin-top:1rem; padding:1rem; border:1px solid currentColor; border-radius:8px; } .explain-panel h3 { margin:0 0 .5rem; } .explain-panel p { font-size:.85rem; line-height:1.5; } .explain-panel ul { padding-left:1.25rem; line-height:1.7; }

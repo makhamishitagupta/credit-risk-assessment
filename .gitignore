@@ -100,3 +100,5 @@ coverage.xml
 
 *.docx
 *.pdf
+
+!artifacts/credit_risk_bundle.joblib
